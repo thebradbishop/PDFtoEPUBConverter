@@ -16,6 +16,9 @@ What it does:
   document for the reader's chapter menu, and an NCX for older readers.
 - **Keeps front matter.** Pages before the first chapter (title page, epigraphs…) are kept
   as centred pages.
+- **Adds a conversion note.** A page right after the cover says "This EPUB was converted
+  from PDF. Formatting may be inconsistent." Change it with `--notice "…"` or leave it out
+  with `--no-notice`.
 - **Adds metadata and a cover.** You can set the title, author, ISBN, publisher and
   language, and supply a cover image. Without one, it generates a plain text cover.
 
@@ -44,6 +47,7 @@ Common options:
 | `--heading-scale 1.35` | How much larger than body text a line must be to count as a heading |
 | `--front-title "Title Page" --front-title Epigraph` | Names front-matter pages (repeatable) |
 | `--toc-after N` | Places the Contents page after N front-matter pages (default: after all of them) |
+| `--notice "…"` / `--no-notice` | Changes or removes the conversion note after the cover |
 | `--skip-pages 1-2,5` | Drops pages entirely, numbered from 1 |
 | `--skip-front N` | Never looks for chapters in the first N pages (default 1) |
 | `--dehyphenate auto\|yes\|no` | Removes line-end hyphens (`auto` decides from the PDF) |

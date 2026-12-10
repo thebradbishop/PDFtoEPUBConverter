@@ -29,6 +29,10 @@ def test_sample():
         opf = z.read("OEBPS/content.opf").decode()
         assert "urn:isbn:9780000000002" in opf
         assert '<itemref idref="nav"/>' in opf                      # contents page is in the reading order
+        spine = re.findall(r'<itemref idref="([^"]+)"/>', opf)
+        manifest = dict(re.findall(r'<item id="([^"]+)" href="([^"]+)"', opf))
+        assert [manifest[i] for i in spine[:2]] == ["cover.xhtml", "notice.xhtml"]   # note right after cover
+        assert "converted from PDF" in z.read("OEBPS/notice.xhtml").decode()
         nav = z.read("OEBPS/nav.xhtml").decode()
         assert re.findall(r'class="ch"><a href="[^"]+">([^<]+)<', nav) == ["Chapter One", "Chapter Two"]
         ch1 = z.read("OEBPS/ch001.xhtml").decode()

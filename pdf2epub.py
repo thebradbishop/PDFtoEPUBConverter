@@ -320,6 +320,8 @@ ol.toc{list-style:none;padding:0;margin:0}
 ol.toc li{margin:.55em 0;text-align:left;padding-left:1.5em;text-indent:-1.5em}
 ol.toc li.fm{font-style:italic}
 ol.toc a{color:inherit;text-decoration:none}
+.notice{margin-top:40%;text-align:center;font-style:italic}
+.notice p{text-indent:0;text-align:center}
 img.cover{display:block;max-width:100%;max-height:100%;margin:0 auto}"""
 
 
@@ -375,11 +377,15 @@ def front_page_html(lines, margin, right):
         f"<p>{tidy(' '.join(g))}</p>" for g in groups) + "</div>"
 
 
-def write_epub(out, meta, front, chapters, cover, lang, toc_after):
+def write_epub(out, meta, front, chapters, cover, lang, toc_after, notice=None):
     files = []      # (filename, title, xhtml, in_toc, cls)
     files.append(("cover.xhtml", "Cover",
                   xhtml("Cover", f'<div style="text-align:center"><img class="cover" src="cover.{cover[2]}" alt="Cover"/></div>', lang),
                   False, "fm"))
+    if notice:
+        files.append(("notice.xhtml", "Conversion Note",
+                      xhtml("Conversion Note", f'<div class="notice"><p>{html.escape(notice)}</p></div>', lang),
+                      False, "fm"))
     for n, (title, body) in enumerate(front, 1):
         files.append((f"front{n:02d}.xhtml", title, xhtml(title, body, lang), n == 1, "fm"))
     for n, (title, blocks) in enumerate(chapters, 1):
@@ -400,7 +406,7 @@ def write_epub(out, meta, front, chapters, cover, lang, toc_after):
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # Contents page goes after the cover and the first `toc_after` front-matter pages
-    insert_at = 1 + min(toc_after, len(front))
+    insert_at = (2 if notice else 1) + min(toc_after, len(front))
     spine = []
     for i, f in enumerate(files):
         if i == insert_at:
@@ -510,6 +516,9 @@ def main(argv=None):
                     help="title for each front-matter page, in order (repeatable). Default: 'Title Page', 'Front Matter 2'…")
     ap.add_argument("--dehyphenate", choices=["auto", "yes", "no"], default="auto",
                     help="remove line-end hyphens from typeset (hyphenated) text. auto = decide from the PDF")
+    ap.add_argument("--notice", default="This EPUB was converted from PDF. Formatting may be inconsistent.",
+                    help="text of the conversion note shown on the page after the cover")
+    ap.add_argument("--no-notice", action="store_true", help="leave out the conversion note page")
     ap.add_argument("--margin-top", type=float, default=0.07, help="fraction of page height treated as header zone")
     ap.add_argument("--margin-bottom", type=float, default=0.07, help="fraction of page height treated as footer zone")
     opts = ap.parse_args(argv)
@@ -563,7 +572,8 @@ def main(argv=None):
         body = lines[s + 1:end]
         chapters.append((starts[s], build_blocks(body, margin, indent, right, leading, dehyph)))
 
-    n = write_epub(opts.epub, meta, front, chapters, load_cover(opts.cover, meta), opts.lang, opts.toc_after)
+    n = write_epub(opts.epub, meta, front, chapters, load_cover(opts.cover, meta), opts.lang, opts.toc_after,
+                  None if opts.no_notice else opts.notice)
     print(f"wrote {opts.epub}: {len(front)} front-matter pages, {n} chapters, "
           f"{sum(len(c[1]) for c in chapters)} blocks (dehyphenate={'on' if dehyph else 'off'})")
 
